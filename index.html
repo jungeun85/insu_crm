@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>배정은 고객관리 · 스마트 보험 CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-20 md:pb-8">
+
+  <!-- 토스트 알림 -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg border border-slate-700"></div>
+  </div>
+
+  <!-- 커스텀 확인 모달 -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl text-center">
+      <p id="confirmMessage" class="text-sm font-semibold text-slate-800 mb-4 leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">취소</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 메인 애플리케이션 ==================== -->
+  <div id="mainApp">
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-blue-600 text-white text-xs font-extrabold px-2 py-1 rounded-lg">CRM</span>
+          <h1 class="font-bold text-base md:text-lg tracking-tight">배정은 고객관리</h1>
+          <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            연결됨
+          </span>
+        </div>
+
+        <!-- PC 네비게이션 (방문계획표 -> 고객관리 -> 콜플래너 -> 월별통계) -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
+          <button onclick="switchMainTab('visits')" data-tab="visits" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">🗓️ 방문 계획표</button>
+          <button onclick="switchMainTab('customers')" data-tab="customers" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">👥 고객 관리</button>
+          <button onclick="switchMainTab('planner')" data-tab="planner" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">📅 콜 플래너</button>
+          <button onclick="switchMainTab('stats')" data-tab="stats" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">📊 월별 통계</button>
+        </nav>
+
+        <button onclick="fetchAllData(true)" title="구글 시트 새로고침" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>동기화</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 컨텐츠 컨테이너 -->
+    <main class="max-w-5xl mx-auto px-4 pt-4">
+
+      <!-- ==================== TAB 1: 월간 방문 계획표 ==================== -->
+      <section id="tab-visits" class="space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-1.5">
+              <button onclick="shift
